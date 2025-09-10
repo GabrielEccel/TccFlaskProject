@@ -5,6 +5,7 @@ import os
 
 app = Flask(__name__)
 
+#Colocar os modelos gerados pelo arquivo de execute do repositorio TccModels dentro da pasta de modelos
 modelos = {
     "Naive Bayes": joblib.load("modelos/NaiveBayes_treinado.pkl"),
     "Árvore de Decisão": joblib.load("modelos/DecisionTree_treinado.pkl"),
