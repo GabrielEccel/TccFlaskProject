@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/novaConsulta.css">
+
+    <title>CredAI - Nova Análise de Crédito</title>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>CredAI</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/">Início</a></li>
+                    <li><a href="/clientes">Clientes</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="analysis-container">
+        <div class="container">
+            <div class="form-header">
+                <h1><i class="fas fa-file-alt"></i> Nova Análise de Crédito</h1>
+                <p>Preencha os campos abaixo para realizar uma nova análise de crédito utilizando nossa inteligência
+                    artificial</p>
+            </div>
+
+            <form method="POST" class="analysis-form">
+                <section class="form-section">
+                    <h2><i class="fas fa-user"></i> Dados do Cliente</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nome">Nome Completo:</label>
+                            <input type="text" id="nome" name="nome" placeholder="Digite o nome do cliente" required>
+                            <div class="suggestions" id="suggestions"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2><i class="fas fa-wallet"></i> Informações Financeiras</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="loan_amnt">Valor do Empréstimo (R$):</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <input type="number" id="loan_amnt" name="loan_amnt" step="50" min="0"
+                                    placeholder="5000.00" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="annual_inc">Renda Anual (R$):</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-money-bill-trend-up"></i>
+                                <input type="number" id="annual_inc" name="annual_inc" min="0" placeholder="60000.00"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dti">DTI (%):</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-percent"></i>
+                                <input type="number" id="dti" name="dti" step="0.1" min="0" max="100" placeholder="30.5"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fico_range_avg">Score FICO:</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-credit-card"></i>
+                                <input type="number" id="fico_range_avg" name="fico_range_avg" min="300" max="850"
+                                    placeholder="700" required>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2><i class="fas fa-history"></i> Histórico de Crédito</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="open_acc">Contas Abertas:</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-folder-open"></i>
+                                <input type="number" id="open_acc" name="open_acc" min="0" step="1" placeholder="5" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="revol_bal">Saldo Rotativo (R$):</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-rotate"></i>
+                                <input type="number" id="revol_bal" name="revol_bal" min="0" placeholder="2500.00"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="revol_util_reais">Utilização do Saldo Rotativo (R$):</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-chart-pie"></i>
+                                <input type="number" id="revol_util_reais" name="revol_util_reais" step="0.01" min="0"
+                                    placeholder="1000.00" required>
+                            </div>
+                            <small id="revol_util_error" style="color: red; display: none;"></small>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section">
+                    <h2><i class="fas fa-info-circle"></i> Outras Informações</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="home_ownership">Situação da Moradia:</label>
+                            <select id="home_ownership" name="home_ownership" required>
+                                <option value="" disabled selected>Selecione uma opção</option>
+                                {% for opcao in opcoes["home_ownership"] %}
+                                <option value="{{ opcao }}">{{ opcao }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purpose">Finalidade do Empréstimo:</label>
+                            <select id="purpose" name="purpose" required>
+                                <option value="" disabled selected>Selecione uma opção</option>
+                                {% for opcao in opcoes["purpose"] %}
+                                <option value="{{ opcao }}">{{ opcao }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="verification_status">Status de Verificação:</label>
+                            <select id="verification_status" name="verification_status" required>
+                                <option value="" disabled selected>Selecione uma opção</option>
+                                {% for opcao in opcoes["verification_status"] %}
+                                <option value="{{ opcao }}">{{ opcao }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="addr_state">Estado:</label>
+                            <select id="addr_state" name="addr_state" required>
+                                <option value="" disabled selected>Selecione um estado</option>
+                                {% for opcao in opcoes["addr_state"] %}
+                                <option value="{{ opcao }}">{{ opcao }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emp_length">Tempo de Emprego:</label>
+                            <select id="emp_length" name="emp_length" required>
+                                <option value="" disabled selected>Selecione uma opção</option>
+                                {% for opcao in opcoes["emp_length"] %}
+                                <option value="{{ opcao }}">{{ opcao }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-submit">
+                        <i class="fas fa-paper-plane"></i> Enviar para Análise
+                    </button>
+                    <a href="/" class="btn btn-back">
+                        <i class="fas fa-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        
+    const nomeInput = document.getElementById('nome');
+    const suggestions = document.getElementById('suggestions');
+
+    nomeInput.addEventListener('input', function () {
+        if (this.value.length > 2) {
+            fetch(`/buscar?q=${encodeURIComponent(this.value)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        suggestions.innerHTML = data.map(item =>
+                            `<div class="suggestion-item" onclick="selectSuggestion('${item.replace(/'/g, "\\'")}')">${item}</div>`
+                        ).join('');
+                        suggestions.style.display = 'block';
+                    } else {
+                        suggestions.style.display = 'none';
+                    }
+                });
+        } else {
+            suggestions.style.display = 'none';
+        }
+    });
+
+    function selectSuggestion(value) {
+        nomeInput.value = value;
+        suggestions.style.display = 'none';
+    }
+
+    const form = document.querySelector(".analysis-form");
+    const revolBalInput = document.getElementById("revol_bal");
+    const revolUtilInput = document.getElementById("revol_util_reais");
+    const errorMsg = document.getElementById("revol_util_error");
+
+    function validarRevolUtil() {
+        revolUtilInput.value = revolUtilInput.value.replace(',', '.');
+
+        const revolBal = parseFloat(revolBalInput.value) || 0;
+        const revolUtil = parseFloat(revolUtilInput.value) || 0;
+
+        if (revolUtil > revolBal) {
+            errorMsg.textContent = "A utilização não pode ser maior que o saldo rotativo.";
+            errorMsg.style.display = "block";
+            revolUtilInput.classList.add("input-error");
+            return false;
+        } else {
+            errorMsg.textContent = "";
+            errorMsg.style.display = "none";
+            revolUtilInput.classList.remove("input-error");
+            return true;
+        }
+    }
+
+    revolUtilInput.addEventListener("input", validarRevolUtil);
+    revolBalInput.addEventListener("input", validarRevolUtil);
+
+    form.addEventListener("submit", function (e) {
+        if (!validarRevolUtil()) {
+            e.preventDefault();
+            revolUtilInput.focus();
+        }
+    });
+
+    revolUtilInput.addEventListener("change", function () {
+        if (!isNaN(parseFloat(this.value))) {
+            this.value = parseFloat(this.value).toFixed(2);
+        }
+    });
+</script>
+</body>
+
+</html>

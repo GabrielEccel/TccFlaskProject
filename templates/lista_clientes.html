@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/lista_clientes.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Lista de Clientes</title>
+
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>CredAI</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/">Início</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <div class="container">
+        <div class="header">
+            <h1>Lista de Clientes</h1>
+            <p>Total: {{ clientes|length }} clientes</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar por nome..." onkeyup="searchClients()">
+        </div>
+
+        <table class="clients-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Empréstimo</th>
+                    <th>Score</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                <tr>
+                    <td><strong>#{{ cliente.id }}</strong></td>
+                    <td>{{ cliente.nome }}</td>
+                    <td>R$ {{ cliente.loan_amnt }}</td>
+                    <td>{{ cliente.fico_range_avg }}</td>
+                    <td>
+                        <a href="/resultados/{{ cliente.id }}" class="btn btn-view">Ver</a>
+                        <form action="/remover_cliente/{{ cliente.id }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-delete" onclick="return confirm('Excluir cliente?')">
+                                Excluir
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="footer">
+            <p>Sistema de Análise de Crédito</p>
+        </div>
+    </div>
+
+    <script>
+        function searchClients() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.querySelector('.clients-table');
+            const rows = table.getElementsByTagName('tr');
+            
+            for (let i = 1; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let found = false;
+                
+                for (let j = 0; j < cells.length; j++) {
+                    const cell = cells[j];
+                    if (cell && cell.textContent.toLowerCase().includes(filter)) {
+                        found = true;
+                        break;
+                    }
+                }
+                
+                rows[i].style.display = found ? '' : 'none';
+            }
+        }
+    </script>
+</body>
+</html>

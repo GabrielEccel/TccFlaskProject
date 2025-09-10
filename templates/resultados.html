@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado da Análise</title>
+    <link rel="stylesheet" href="/static/resultados.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>CredAI</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/">Início</a></li>
+                    <li><a href="/clientes">Clientes</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Informações do Cliente</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Nome:</strong> {{ cliente.nome }}</p>
+                                <p><strong>Renda Anual:</strong> R$ {{ cliente.annual_inc }}</p>
+                                <p><strong>Estado:</strong> {{ cliente.addr_state }}</p>
+                                <p><strong>Tempo de Emprego:</strong> {{ cliente.emp_length }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Valor do Empréstimo:</strong> R$ {{ cliente.loan_amnt }}</p>
+                                <p><strong>Finalidade:</strong>
+                                    {% for texto, codigo in opcoes["purpose"].items() %}
+                                    {% if codigo == cliente.purpose %}  
+                                    {{ texto }}
+                                    {% endif %}
+                                    {% endfor %}
+                                </p>
+                                <p><strong>Score FICO:</strong> {{ cliente.fico_range_avg }}</p>
+                                <p><strong>ID:</strong> {{ id }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">Resultados por Modelo</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for nome_modelo, resultado in resultados_modelos.items() %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100 border-{{ resultado.cor }}">
+                                    <div class="card-header bg-{{ resultado.cor }} text-white">
+                                        <h6 class="mb-0">{{ nome_modelo }}</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <div class="h3">{{ resultado.icone }}</div>
+                                        <h5 class="text-{{ resultado.cor }}">{{ resultado.resultado }}</h5>
+                                        <p class="mb-0">Probabilidade: {{ resultado.probabilidade }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-light mt-3">
+                    <h6>📊 <strong>Legenda:</strong></h6>
+                    <p class="mb-1"><strong>Probabilidade > 30%:</strong> REPROVADO (Risco de inadimplência)</p>
+                    <p class="mb-0"><strong>Probabilidade ≤ 30%:</strong> APROVADO (Baixo risco)</p>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="/consulta" class="btn btn-primary">Nova Análise</a>
+                    <a href="/" class="btn btn-secondary">Página Inicial</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
